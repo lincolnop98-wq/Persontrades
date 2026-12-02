@@ -1893,6 +1893,10 @@ function RegistarDias({
     const aberto = diaAberto === iso;
     const seloDia = selos[iso] || [];
     const aprovadaAqui = seloDia.some(s => s.tipo === "aprovada");
+    // um só selo por dia: "✓E1" (aprovada), "E2" (início) ou "✓E1›E2" quando acontecem no mesmo dia
+    const seloAprov = seloDia.find(s => s.tipo === "aprovada");
+    const seloIni = seloDia.find(s => s.tipo === "inicio");
+    const selosMostrar = [seloAprov, seloIni].filter(Boolean).slice(0, nCols === 7 ? 1 : 2);
     const ehHoje = iso === hoje;
     const compacto = nCols === 7;
     let borda = `1px solid ${C.line}`,
@@ -1910,7 +1914,6 @@ function RegistarDias({
       onClick: () => setDiaAberto(aberto ? null : iso),
       "aria-label": `${d} ${MESES[refMes.mes]}${temTrade ? `, ${curto(rs.total)}, ${rs.n} trades` : ", sem trades"}`,
       style: {
-        position: "relative",
         minHeight: 66,
         borderRadius: 9,
         border: borda,
@@ -1919,31 +1922,69 @@ function RegistarDias({
         color: C.ink,
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 1,
+        alignItems: "stretch",
         cursor: "pointer",
         fontFamily: "inherit",
-        padding: "14px 1px 4px"
+        padding: aprovadaAqui ? "5px 5px 6px" : "4px 4px 5px",
+        minWidth: 0,
+        overflow: "hidden"
       }
     }, hEl("span", {
       style: {
-        position: "absolute",
-        top: 3,
-        right: 5,
-        fontSize: 9.5,
-        fontWeight: ehHoje ? 800 : 600,
-        color: ehHoje ? ct.cyan : C.dim
-      }
-    }, d), seloDia.length > 0 && hEl("span", {
-      style: {
-        position: "absolute",
-        top: 3,
-        left: 3,
         display: "flex",
-        gap: 2
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 2,
+        minHeight: 12
       }
-    }, seloDia.slice(0, compacto ? 1 : 2).map((s, i) => hEl("span", {
+    }, hEl("span", null), hEl("span", {
+      style: {
+        fontSize: 9.5,
+        lineHeight: "11px",
+        fontWeight: ehHoje ? 800 : 600,
+        color: ehHoje ? ct.cyan : C.dim,
+        flexShrink: 0
+      }
+    }, d)), temTrade && hEl("span", {
+      style: {
+        flexGrow: 1,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 1,
+        marginTop: 2
+      }
+    }, hEl("span", {
+      style: {
+        fontFamily: MONO,
+        fontWeight: 700,
+        fontSize: compacto ? 9 : 11,
+        color: rs.total >= 0 ? C.up : C.down,
+        lineHeight: 1.1,
+        whiteSpace: "nowrap"
+      }
+    }, curto(rs.total)), hEl("span", {
+      style: {
+        fontSize: 9,
+        color: C.dim,
+        lineHeight: 1.1
+      }
+    }, compacto ? `${rs.n}t` : `${rs.n} ${rs.n === 1 ? "trade" : "trades"}`), !compacto && hEl("span", {
+      style: {
+        fontSize: 9,
+        color: C.dim,
+        lineHeight: 1.1
+      }
+    }, rs.acerto, "%")), selosMostrar.length > 0 && hEl("span", {
+      style: {
+        display: "flex",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        gap: 2,
+        marginTop: 3
+      }
+    }, selosMostrar.map((s, i) => hEl("span", {
       key: i,
       style: {
         fontSize: 7.5,
@@ -1951,6 +1992,7 @@ function RegistarDias({
         lineHeight: "11px",
         borderRadius: 99,
         padding: "0 4px",
+        whiteSpace: "nowrap",
         ...(s.tipo === "aprovada" ? {
           background: C.warn,
           color: "#1A1206"
@@ -1959,27 +2001,7 @@ function RegistarDias({
           color: ct.cyan
         })
       }
-    }, s.txt))), temTrade && hEl("span", {
-      style: {
-        fontFamily: MONO,
-        fontWeight: 700,
-        fontSize: compacto ? 9 : 11,
-        color: rs.total >= 0 ? C.up : C.down,
-        lineHeight: 1.1
-      }
-    }, curto(rs.total)), temTrade && hEl("span", {
-      style: {
-        fontSize: 9,
-        color: C.dim,
-        lineHeight: 1.1
-      }
-    }, compacto ? `${rs.n}t` : `${rs.n} ${rs.n === 1 ? "trade" : "trades"}`), temTrade && !compacto && hEl("span", {
-      style: {
-        fontSize: 9,
-        color: C.dim,
-        lineHeight: 1.1
-      }
-    }, rs.acerto, "%"));
+    }, s.txt.replace(" ", "")))));
   }
 
   // dia aberto de uma etapa já aprovada → só leitura
