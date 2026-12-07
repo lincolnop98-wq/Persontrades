@@ -1822,13 +1822,75 @@ function RegistarDias({
     setDiaAberto(null);
   }
 
-  /* ---- grelha do mês ---- */
-  const primeiroDia = new Date(refMes.ano, refMes.mes, 1);
+  /* ---- todos os dias registados no desafio (etapas aprovadas + etapa atual) ---- */
+  const hEl = React.createElement;
+  const MONO = "'JetBrains Mono', monospace";
+  const historico = mesa.historico || [];
+  const todos = {}; // iso -> { trades, fase, fechada }
+  historico.forEach(hh => {
+    Object.entries(hh.dias || {}).forEach(([iso, ts]) => {
+      const prev = todos[iso];
+      todos[iso] = {
+        trades: [...(prev ? prev.trades : []), ...(ts || [])],
+        fase: hh.fase,
+        fechada: true
+      };
+    });
+  });
+  Object.entries(dias).forEach(([iso, ts]) => {
+    const prev = todos[iso];
+    todos[iso] = {
+      trades: [...(prev ? prev.trades : []), ...(ts || [])],
+      fase: mesa.faseAtual,
+      fechada: false
+    };
+  });
+
+  // selos: dia em que cada etapa foi aprovada (✓ E1) e dia em que cada etapa começou (E2, E3…)
+  const selos = {}; // iso -> [{txt, tipo}]
+  function addSelo(iso, txt, tipo) {
+    if (!iso) return;
+    (selos[iso] = selos[iso] || []).push({
+      txt,
+      tipo
+    });
+  }
+  const multiEtapa = !mesa.pessoal && mesa.regras.fases > 0;
+  if (multiEtapa) {
+    historico.forEach(hh => {
+      const ds = Object.keys(hh.dias || {}).sort();
+      if (hh.fase > 1 && ds.length) addSelo(ds[0], `E${hh.fase}`, "inicio");
+      addSelo(hh.fechadaEm, `✓ E${hh.fase}`, "aprovada");
+    });
+    const dsAtual = Object.keys(dias).sort();
+    if (mesa.faseAtual > 1 && mesa.faseAtual <= mesa.regras.fases && dsAtual.length) addSelo(dsAtual[0], `E${mesa.faseAtual}`, "inicio");
+  }
+
+  // números de um conjunto de trades
+  function resumo(trades) {
+    const total = trades.reduce((a, t) => a + t.resultado, 0);
+    const ganhos = trades.filter(t => t.resultado > 0).length;
+    return {
+      total,
+      n: trades.length,
+      acerto: trades.length ? Math.round(ganhos / trades.length * 100) : 0
+    };
+  }
+  // valor curto para caber no quadrado: +$1.48K · -$650
+  function curto(v) {
+    const a = Math.abs(v);
+    const s = a >= 1000 ? "$" + (a / 1000).toFixed(a >= 10000 ? 1 : 2).replace(/\.?0+$/, "") + "K" : "$" + Math.round(a);
+    return (v >= 0 ? "+" : "-") + s;
+  }
+
+  // números da etapa atual
+  const isosEtapa = Object.keys(dias).filter(k => (dias[k] || []).length).sort();
+  const resEtapa = resumo(isosEtapa.flatMap(k => dias[k]));
+  const faltaAlvo = alvoPct > 0 ? alvoPct / 100 * mesa.saldoInicial - r.pnl : 0;
+
+  /* ---- grelha do mês (semanas de segunda a domingo) ---- */
+  const [verFds, setVerFds] = useState(false);
   const diasNoMes = new Date(refMes.ano, refMes.mes + 1, 0).getDate();
-  const offset = primeiroDia.getDay(); // 0=domingo
-  const celulas = [];
-  for (let i = 0; i < offset; i++) celulas.push(null);
-  for (let d = 1; d <= diasNoMes; d++) celulas.push(d);
   function isoDe(d) {
     return `${refMes.ano}-${String(refMes.mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   }
@@ -1844,6 +1906,244 @@ function RegistarDias({
     });
     setDiaAberto(null);
   }
+  const semanas = [];
+  let linha = new Array(7).fill(null);
+  let mesTemFds = false;
+  let mesTot = 0,
+    mesDias = 0,
+    mesPos = 0,
+    mesNeg = 0;
+  for (let d = 1; d <= diasNoMes; d++) {
+    const col = (new Date(refMes.ano, refMes.mes, d).getDay() + 6) % 7; // 0 = segunda
+    linha[col] = d;
+    const reg = todos[isoDe(d)];
+    if (reg && reg.trades.length) {
+      const t = resumo(reg.trades).total;
+      mesTot += t;
+      mesDias++;
+      if (t >= 0) mesPos++;else mesNeg++;
+      if (col >= 5) mesTemFds = true;
+    }
+    if (col === 6 || d === diasNoMes) {
+      semanas.push(linha);
+      linha = new Array(7).fill(null);
+    }
+  }
+  const comFds = verFds || mesTemFds;
+  const nCols = comFds ? 7 : 5;
+  const grelhaCols = `repeat(${nCols}, minmax(0,1fr)) minmax(0,1.25fr)`;
+  const nomesCols = comFds ? ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"] : ["SEG", "TER", "QUA", "QUI", "SEX"];
+  const hoje = hojeISO();
+  const cartao = {
+    background: "linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))",
+    border: `1px solid ${C.line}`,
+    borderRadius: 14
+  };
+  const chip = {
+    fontSize: 11,
+    borderRadius: 99,
+    padding: "4px 9px",
+    background: "rgba(255,255,255,0.06)"
+  };
+  function miniStat(rotulo, valor, cor) {
+    return hEl("div", {
+      style: {
+        background: C.panel2,
+        borderRadius: 10,
+        padding: "8px 10px",
+        display: "flex",
+        flexDirection: "column",
+        gap: 2
+      }
+    }, hEl("span", {
+      style: {
+        fontSize: 10.5,
+        color: C.dim
+      }
+    }, rotulo), hEl("span", {
+      style: {
+        fontFamily: MONO,
+        fontSize: 15,
+        fontWeight: 700,
+        color: cor || C.ink
+      }
+    }, valor));
+  }
+
+  // um quadrado do calendário
+  function celula(d, key) {
+    if (!d) return hEl("div", {
+      key,
+      style: {
+        minHeight: 66,
+        borderRadius: 9,
+        border: `1px dashed ${C.line}66`
+      }
+    });
+    const iso = isoDe(d);
+    const reg = todos[iso];
+    const trades = reg ? reg.trades : [];
+    const temTrade = trades.length > 0;
+    const rs = resumo(trades);
+    const aberto = diaAberto === iso;
+    const seloDia = selos[iso] || [];
+    const aprovadaAqui = seloDia.some(s => s.tipo === "aprovada");
+    // um só selo por dia: "✓E1" (aprovada), "E2" (início) ou "✓E1›E2" quando acontecem no mesmo dia
+    const seloAprov = seloDia.find(s => s.tipo === "aprovada");
+    const seloIni = seloDia.find(s => s.tipo === "inicio");
+    const selosMostrar = [seloAprov, seloIni].filter(Boolean).slice(0, nCols === 7 ? 1 : 2);
+    const ehHoje = iso === hoje;
+    const compacto = nCols === 7;
+    let borda = `1px solid ${C.line}`,
+      fundo = C.panel2;
+    if (temTrade) {
+      borda = `1px solid ${rs.total >= 0 ? C.up + "73" : C.down + "73"}`;
+      fundo = rs.total >= 0 ? "rgba(74,222,128,0.12)" : "rgba(255,122,144,0.12)";
+    }
+    if (aberto) {
+      borda = `1.5px solid ${ct.cyan}`;
+      fundo = ct.cyanDim;
+    }
+    return hEl("button", {
+      key,
+      onClick: () => setDiaAberto(aberto ? null : iso),
+      "aria-label": `${d} ${MESES[refMes.mes]}${temTrade ? `, ${curto(rs.total)}, ${rs.n} trades` : ", sem trades"}`,
+      style: {
+        minHeight: 66,
+        borderRadius: 9,
+        border: borda,
+        background: fundo,
+        boxShadow: aprovadaAqui ? `inset 0 0 0 2px ${C.warn}` : "none",
+        color: C.ink,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "stretch",
+        cursor: "pointer",
+        fontFamily: "inherit",
+        padding: aprovadaAqui ? "5px 5px 6px" : "4px 4px 5px",
+        minWidth: 0,
+        overflow: "hidden"
+      }
+    }, hEl("span", {
+      style: {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 2,
+        minHeight: 12
+      }
+    }, hEl("span", null), hEl("span", {
+      style: {
+        fontSize: 9.5,
+        lineHeight: "11px",
+        fontWeight: ehHoje ? 800 : 600,
+        color: ehHoje ? ct.cyan : C.dim,
+        flexShrink: 0
+      }
+    }, d)), temTrade && hEl("span", {
+      style: {
+        flexGrow: 1,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 1,
+        marginTop: 2
+      }
+    }, hEl("span", {
+      style: {
+        fontFamily: MONO,
+        fontWeight: 700,
+        fontSize: compacto ? 9 : 11,
+        color: rs.total >= 0 ? C.up : C.down,
+        lineHeight: 1.1,
+        whiteSpace: "nowrap"
+      }
+    }, curto(rs.total)), hEl("span", {
+      style: {
+        fontSize: 9,
+        color: C.dim,
+        lineHeight: 1.1
+      }
+    }, compacto ? `${rs.n}t` : `${rs.n} ${rs.n === 1 ? "trade" : "trades"}`), !compacto && hEl("span", {
+      style: {
+        fontSize: 9,
+        color: C.dim,
+        lineHeight: 1.1
+      }
+    }, rs.acerto, "%")), selosMostrar.length > 0 && hEl("span", {
+      style: {
+        display: "flex",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        gap: 2,
+        marginTop: 3
+      }
+    }, selosMostrar.map((s, i) => hEl("span", {
+      key: i,
+      style: {
+        fontSize: 7.5,
+        fontWeight: 800,
+        lineHeight: "11px",
+        borderRadius: 99,
+        padding: "0 4px",
+        whiteSpace: "nowrap",
+        ...(s.tipo === "aprovada" ? {
+          background: C.warn,
+          color: "#1A1206"
+        } : {
+          border: `1px solid ${ct.cyan}`,
+          color: ct.cyan
+        })
+      }
+    }, s.txt.replace(" ", "")))));
+  }
+
+  // dia aberto de uma etapa já aprovada → só leitura
+  const regAberto = diaAberto ? todos[diaAberto] : null;
+  const diaSoLeitura = !!(regAberto && regAberto.fechada && !(dias[diaAberto] || []).length);
+
+  // percurso do desafio
+  const percurso = [];
+  if (multiEtapa) {
+    for (let f = 1; f <= mesa.regras.fases; f++) {
+      const hh = historico.find(x => x.fase === f);
+      if (hh) {
+        const ds = Object.keys(hh.dias || {}).filter(k => (hh.dias[k] || []).length).sort();
+        const nt = ds.reduce((a, k) => a + hh.dias[k].length, 0);
+        const ini = ds[0];
+        percurso.push({
+          f,
+          estado: "aprovada",
+          titulo: `Etapa ${f} aprovada`,
+          sub: `${ini ? fmtData(ini) + " → " : ""}${fmtData(hh.fechadaEm)} · ${ds.length} ${ds.length === 1 ? "dia" : "dias"} · ${nt} trades`,
+          pct: hh.pnlPct
+        });
+      } else if (f === mesa.faseAtual) {
+        percurso.push({
+          f,
+          estado: "atual",
+          titulo: `Etapa ${f} · em curso`,
+          sub: isosEtapa.length ? `desde ${fmtData(isosEtapa[0])} · ${isosEtapa.length} ${isosEtapa.length === 1 ? "dia" : "dias"} · ${resEtapa.n} trades` : "ainda sem trades",
+          pct: r.pnlPct
+        });
+      } else {
+        percurso.push({
+          f,
+          estado: "bloqueada",
+          titulo: `Etapa ${f}`,
+          sub: `desbloqueia ao aprovar a etapa ${f - 1}`
+        });
+      }
+    }
+    if (mesa.faseAtual > mesa.regras.fases) percurso.push({
+      f: "★",
+      estado: "real",
+      titulo: "Conta real",
+      sub: "desafio aprovado",
+      pct: r.pnlPct
+    });
+  }
   return /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
@@ -1851,9 +2151,7 @@ function RegistarDias({
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))",
-      border: `1px solid ${C.line}`,
-      borderRadius: 14,
+      ...cartao,
       padding: 16
     }
   }, /*#__PURE__*/React.createElement("div", {
@@ -1874,7 +2172,11 @@ function RegistarDias({
       fontSize: 12,
       color: C.dim
     }
-  }, "alvo +", alvoPct, "%")), /*#__PURE__*/React.createElement("div", {
+  }, "alvo ", hEl("b", {
+    style: {
+      color: C.up
+    }
+  }, "+", alvoPct, "%"))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       alignItems: "baseline",
@@ -1883,14 +2185,14 @@ function RegistarDias({
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
-      fontFamily: "'JetBrains Mono', monospace",
+      fontFamily: MONO,
       fontSize: 26,
       fontWeight: 700,
       color: r.pnl > 0 ? C.up : r.pnl < 0 ? C.down : C.ink
     }
   }, usd(r.pnl)), /*#__PURE__*/React.createElement("span", {
     style: {
-      fontFamily: "'JetBrains Mono', monospace",
+      fontFamily: MONO,
       fontSize: 16,
       fontWeight: 700,
       color: r.pnl > 0 ? C.up : r.pnl < 0 ? C.down : C.dim
@@ -1902,7 +2204,22 @@ function RegistarDias({
   }, /*#__PURE__*/React.createElement(Barra, {
     valor: Math.max(0, Math.min(100, r.pnlPct / alvoPct * 100)),
     cor: bateuAlvo ? C.up : ct.cyan
-  }))), bateuAlvo && /*#__PURE__*/React.createElement("div", {
+  }), hEl("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      fontSize: 10.5,
+      color: C.dim,
+      marginTop: 6
+    }
+  }, hEl("span", null, Math.max(0, Math.min(100, r.pnlPct / alvoPct * 100)).toFixed(0), "% do alvo"), hEl("span", null, bateuAlvo ? "alvo atingido ✓" : `faltam ${usd(faltaAlvo)}`))), hEl("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(3, minmax(0,1fr))",
+      gap: 8,
+      marginTop: 12
+    }
+  }, miniStat(mesa.pessoal ? "Dias operados" : "Dias na etapa", isosEtapa.length), miniStat("Trades", resEtapa.n), miniStat("Acerto", resEtapa.n ? resEtapa.acerto + "%" : "—", !resEtapa.n ? C.dim : resEtapa.acerto >= 50 ? C.up : C.down))), bateuAlvo && /*#__PURE__*/React.createElement("div", {
     style: {
       background: "rgba(61,220,132,0.08)",
       border: `1px solid ${C.up}66`,
@@ -1929,115 +2246,247 @@ function RegistarDias({
       background: C.up,
       width: "100%"
     }
-  }, temMaisFases ? `Confirmar passagem → etapa ${mesa.faseAtual + 1}` : "Confirmar → conta real ✓")), /*#__PURE__*/React.createElement("div", {
+  }, temMaisFases ? `Confirmar passagem → etapa ${mesa.faseAtual + 1}` : "Confirmar → conta real ✓")), hEl("div", {
     style: {
-      background: "linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))",
-      border: `1px solid ${C.line}`,
-      borderRadius: 14,
-      padding: 14
+      ...cartao,
+      padding: "12px 10px 12px"
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, hEl("div", {
     style: {
       display: "flex",
       justifyContent: "space-between",
       alignItems: "center",
-      marginBottom: 12
+      marginBottom: 8
     }
-  }, /*#__PURE__*/React.createElement("button", {
+  }, hEl("button", {
     onClick: () => mudarMes(-1),
+    "aria-label": "Mês anterior",
     style: {
       ...btnTexto,
       color: ct.cyan,
-      fontSize: 18
+      fontSize: 20,
+      minWidth: 44,
+      minHeight: 36
     }
-  }, "‹"), /*#__PURE__*/React.createElement("span", {
+  }, "‹"), hEl("span", {
     style: {
       fontWeight: 700,
       fontSize: 15,
       textTransform: "uppercase",
-      letterSpacing: "0.04em"
+      letterSpacing: "0.06em"
     }
-  }, MESES[refMes.mes], " ", refMes.ano), /*#__PURE__*/React.createElement("button", {
+  }, MESES[refMes.mes], " ", refMes.ano), hEl("button", {
     onClick: () => mudarMes(1),
+    "aria-label": "Mês seguinte",
     style: {
       ...btnTexto,
       color: ct.cyan,
-      fontSize: 18
+      fontSize: 20,
+      minWidth: 44,
+      minHeight: 36
     }
-  }, "›")), /*#__PURE__*/React.createElement("div", {
+  }, "›")), hEl("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 6,
+      alignItems: "center",
+      marginBottom: 10,
+      padding: "0 2px"
+    }
+  }, hEl("span", {
+    style: {
+      fontSize: 11,
+      color: C.dim
+    }
+  }, "Mês:"), hEl("span", {
+    style: {
+      ...chip,
+      fontFamily: MONO,
+      fontWeight: 700,
+      color: mesDias ? mesTot >= 0 ? C.up : C.down : C.dim,
+      background: mesDias ? mesTot >= 0 ? "rgba(74,222,128,0.12)" : "rgba(255,122,144,0.12)" : chip.background
+    }
+  }, mesDias ? curto(mesTot) : "—"), hEl("span", {
+    style: chip
+  }, mesDias, " ", mesDias === 1 ? "dia" : "dias"), hEl("span", {
+    style: {
+      ...chip,
+      color: C.up
+    }
+  }, "▲ ", mesPos), hEl("span", {
+    style: {
+      ...chip,
+      color: C.down
+    }
+  }, "▼ ", mesNeg), !mesTemFds && hEl("button", {
+    onClick: () => setVerFds(v => !v),
+    style: {
+      ...chip,
+      marginLeft: "auto",
+      border: `1px solid ${verFds ? ct.cyan : C.line}`,
+      color: verFds ? ct.cyan : C.dim,
+      background: "transparent",
+      fontFamily: "inherit",
+      cursor: "pointer"
+    }
+  }, verFds ? "sem fim de semana" : "+ fim de semana")), hEl("div", {
     style: {
       display: "grid",
-      gridTemplateColumns: "repeat(7,1fr)",
-      gap: 5,
-      marginBottom: 5
+      gridTemplateColumns: grelhaCols,
+      gap: 4,
+      marginBottom: 4
     }
-  }, ["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
+  }, nomesCols.map((n, i) => hEl("div", {
+    key: n,
     style: {
       textAlign: "center",
-      fontSize: 10.5,
+      fontSize: 9.5,
       fontWeight: 700,
-      color: i === 0 || i === 6 ? C.warn : C.dim
+      color: i >= 5 ? C.warn : C.dim
     }
-  }, d))), /*#__PURE__*/React.createElement("div", {
+  }, n)), hEl("div", {
+    style: {
+      textAlign: "center",
+      fontSize: 9.5,
+      fontWeight: 700,
+      color: ct.cyan
+    }
+  }, "SEMANA")), hEl("div", {
     style: {
       display: "grid",
-      gridTemplateColumns: "repeat(7,1fr)",
-      gap: 5
+      gap: 4
     }
-  }, celulas.map((d, i) => {
-    if (d === null) return /*#__PURE__*/React.createElement("div", {
-      key: `v${i}`
+  }, (() => {
+    let nSem = 0;
+    return semanas.map((sem, wi) => {
+    const visiveis = sem.slice(0, nCols);
+    if (visiveis.every(x => !x)) return null; // semana só com fim de semana escondido
+    nSem++;
+    let tot = 0,
+      nd = 0;
+    sem.forEach(d => {
+      if (!d) return;
+      const reg = todos[isoDe(d)];
+      if (reg && reg.trades.length) {
+        tot += resumo(reg.trades).total;
+        nd++;
+      }
     });
-    const iso = isoDe(d);
-    const trades = dias[iso] || [];
-    const totalDia = trades.reduce((a, t) => a + t.resultado, 0);
-    const temTrade = trades.length > 0;
-    const aberto = diaAberto === iso;
-    const dow = new Date(refMes.ano, refMes.mes, d).getDay();
-    const fds = dow === 0 || dow === 6;
-    return /*#__PURE__*/React.createElement("button", {
-      key: iso,
-      onClick: () => setDiaAberto(aberto ? null : iso),
+    return hEl("div", {
+      key: wi,
       style: {
-        aspectRatio: "1",
+        display: "grid",
+        gridTemplateColumns: grelhaCols,
+        gap: 4
+      }
+    }, visiveis.map((d, i) => celula(d, `${wi}-${i}`)), hEl("div", {
+      style: {
+        minHeight: 66,
         borderRadius: 9,
-        border: aberto ? `1.5px solid ${ct.cyan}` : temTrade ? `1px solid ${totalDia >= 0 ? C.up + "66" : C.down + "66"}` : `1px solid ${C.line}`,
-        background: aberto ? ct.cyanDim : temTrade ? totalDia >= 0 ? "rgba(61,220,132,0.10)" : "rgba(255,92,122,0.10)" : C.panel2,
-        color: C.ink,
+        background: "rgba(255,255,255,0.03)",
+        border: `1px solid ${C.line}`,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        cursor: "pointer",
-        fontFamily: "inherit",
-        padding: 2,
-        position: "relative"
+        gap: 3,
+        padding: "0 2px"
       }
-    }, /*#__PURE__*/React.createElement("span", {
+    }, hEl("span", {
       style: {
-        fontSize: 13,
-        fontWeight: 600,
-        color: fds && !temTrade ? C.warn : C.ink
+        fontSize: 9,
+        color: C.dim
       }
-    }, d), temTrade && /*#__PURE__*/React.createElement("span", {
+    }, "Sem. ", nSem), hEl("span", {
       style: {
-        fontSize: 8.5,
-        fontFamily: "'JetBrains Mono', monospace",
+        fontFamily: MONO,
         fontWeight: 700,
-        color: totalDia >= 0 ? C.up : C.down,
-        lineHeight: 1,
-        marginTop: 1
+        fontSize: nCols === 7 ? 10 : 12,
+        color: !nd ? C.dim : tot >= 0 ? C.up : C.down
       }
-    }, totalDia >= 0 ? "+" : "", Math.round(totalDia)));
-  })), /*#__PURE__*/React.createElement("div", {
+    }, nd ? curto(tot) : "—"), hEl("span", {
+      style: {
+        fontSize: 9,
+        color: C.ink,
+        background: "rgba(255,255,255,0.07)",
+        borderRadius: 99,
+        padding: "1px 6px"
+      }
+    }, nd, " ", nd === 1 ? "dia" : "dias")));
+  });
+  })()), hEl("div", {
     style: {
-      fontSize: 11,
+      display: "flex",
+      flexWrap: "wrap",
+      gap: "4px 12px",
+      fontSize: 10.5,
       color: C.dim,
       marginTop: 10,
-      lineHeight: 1.4
+      lineHeight: 1.4,
+      padding: "0 2px"
     }
-  }, "Toca num dia para registar · verde = dia positivo · vermelho = negativo")), diaAberto && /*#__PURE__*/React.createElement(DiaExpandido, {
+  }, hEl("span", null, hEl("b", {
+    style: {
+      color: C.up
+    }
+  }, "■"), " positivo"), hEl("span", null, hEl("b", {
+    style: {
+      color: C.down
+    }
+  }, "■"), " negativo"), multiEtapa && hEl("span", null, hEl("b", {
+    style: {
+      color: C.warn
+    }
+  }, "✓"), " etapa aprovada"), hEl("span", null, "toca num dia para registar"))), diaAberto && diaSoLeitura && hEl("div", {
+    style: {
+      ...cartao,
+      border: `1.5px solid ${C.warn}66`,
+      padding: 14
+    }
+  }, hEl("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 8
+    }
+  }, hEl("span", {
+    style: {
+      fontWeight: 700
+    }
+  }, fmtData(diaAberto)), hEl("button", {
+    onClick: () => setDiaAberto(null),
+    "aria-label": "Fechar",
+    style: {
+      ...btnTexto,
+      color: C.dim
+    }
+  }, "✕")), hEl("div", {
+    style: {
+      fontSize: 12,
+      color: C.warn,
+      marginBottom: 10
+    }
+  }, "Etapa ", regAberto.fase, " (aprovada) · só leitura"), hEl("div", {
+    style: {
+      display: "grid",
+      gap: 6
+    }
+  }, regAberto.trades.map(t => hEl("div", {
+    key: t.id,
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      fontSize: 13.5
+    }
+  }, hEl("span", null, t.ativo), hEl("span", {
+    style: {
+      fontFamily: MONO,
+      fontWeight: 700,
+      color: t.resultado >= 0 ? C.up : C.down
+    }
+  }, usd(t.resultado)))))), diaAberto && !diaSoLeitura && /*#__PURE__*/React.createElement(DiaExpandido, {
     diaISO: diaAberto,
     trades: dias[diaAberto] || [],
     saldoInicial: mesa.saldoInicial,
@@ -2046,46 +2495,101 @@ function RegistarDias({
     onRemove: removeTrade,
     onFechar: () => setDiaAberto(null),
     ct: ct
-  }), (mesa.historico || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+  }), percurso.length > 0 && hEl("div", {
     style: {
-      background: "linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))",
-      border: `1px solid ${C.line}`,
-      borderRadius: 14,
-      padding: 14
+      ...cartao,
+      padding: 16
     }
-  }, /*#__PURE__*/React.createElement("h2", {
+  }, hEl("h2", {
     style: tituloSeccao
-  }, "Etapas aprovadas"), /*#__PURE__*/React.createElement("div", {
+  }, "Percurso do desafio"), hEl("div", {
     style: {
-      display: "grid",
-      gap: 8
+      display: "grid"
     }
-  }, mesa.historico.map((h, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
+  }, percurso.map((p, i) => {
+    const ultimo = i === percurso.length - 1;
+    const bolaBase = {
+      width: 26,
+      height: 26,
+      borderRadius: 99,
+      boxSizing: "border-box",
       display: "flex",
-      justifyContent: "space-between",
       alignItems: "center",
-      padding: "8px 0",
-      borderTop: i > 0 ? `1px solid ${C.line}` : "none",
-      fontSize: 14
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: C.ink
-    }
-  }, "✓ Etapa ", h.fase, " ", /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: C.dim,
-      fontSize: 12
-    }
-  }, "· ", fmtData(h.fechadaEm))), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontFamily: "'JetBrains Mono', monospace",
-      fontWeight: 700,
-      color: C.up
-    }
-  }, pct(h.pnlPct)))))));
+      justifyContent: "center",
+      fontSize: 11,
+      fontWeight: 800,
+      flexShrink: 0
+    };
+    const bola = p.estado === "aprovada" || p.estado === "real" ? {
+      ...bolaBase,
+      background: C.warn,
+      color: "#1A1206",
+      fontSize: 13
+    } : p.estado === "atual" ? {
+      ...bolaBase,
+      border: `2px solid ${ct.cyan}`,
+      color: ct.cyan
+    } : {
+      ...bolaBase,
+      border: `2px solid ${C.line}`,
+      color: C.dim
+    };
+    return hEl("div", {
+      key: i,
+      style: {
+        display: "flex",
+        gap: 12
+      }
+    }, hEl("div", {
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center"
+      }
+    }, hEl("span", {
+      style: bola
+    }, p.estado === "aprovada" ? "✓" : p.f), !ultimo && hEl("span", {
+      style: {
+        width: 2,
+        flexGrow: 1,
+        minHeight: 18,
+        background: p.estado === "aprovada" ? C.warn + "55" : C.line
+      }
+    })), hEl("div", {
+      style: {
+        flexGrow: 1,
+        display: "flex",
+        justifyContent: "space-between",
+        gap: 8,
+        paddingBottom: ultimo ? 0 : 14
+      }
+    }, hEl("div", {
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        gap: 2
+      }
+    }, hEl("span", {
+      style: {
+        fontSize: 14,
+        fontWeight: 600,
+        color: p.estado === "bloqueada" ? C.dim : C.ink
+      }
+    }, p.titulo), hEl("span", {
+      style: {
+        fontSize: 11.5,
+        color: C.dim
+      }
+    }, p.sub)), p.pct !== undefined && hEl("span", {
+      style: {
+        fontFamily: MONO,
+        fontWeight: 700,
+        fontSize: 15,
+        color: p.pct > 0 ? C.up : p.pct < 0 ? C.down : C.dim,
+        whiteSpace: "nowrap"
+      }
+    }, pct(p.pct))));
+  }))));
 }
 
 /* ---------- painel expandido de um dia (ativo + valor) ---------- */
