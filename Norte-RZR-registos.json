@@ -1,0 +1,773 @@
+{
+ "app": "Norte",
+ "versao": 1,
+ "exportadoEm": "2026-12-12T01:30:00.000Z",
+ "contas": [
+  {
+   "id": "0f22693266ff",
+   "nome": "RZR",
+   "tipo": "prop",
+   "mesas": [
+    {
+     "id": "5566d9bd6b50",
+     "etiqueta": "Endurance 100k",
+     "saldoInicial": 100000,
+     "faseAtual": 2,
+     "tema": "norte",
+     "regras": {
+      "fases": 3,
+      "targetPct": [
+       6,
+       6,
+       6
+      ],
+      "perdaDiaPct": 4,
+      "perdaTotalPct": 8,
+      "trailing": true,
+      "minDias": 3
+     },
+     "diasPorFase": {
+      "1": {
+       "2026-11-02": [
+        {
+         "id": "5d69f88fce5f",
+         "ativo": "XAUGBP",
+         "resultado": 988.78
+        }
+       ],
+       "2026-11-03": [
+        {
+         "id": "5b76ba1680f7",
+         "ativo": "XAUGBP",
+         "resultado": -1017.0
+        },
+        {
+         "id": "bfe069c88eaa",
+         "ativo": "XAUGBP",
+         "resultado": 1579.99
+        },
+        {
+         "id": "a1833fe30765",
+         "ativo": "XAUGBP",
+         "resultado": 1574.59
+        }
+       ],
+       "2026-11-04": [
+        {
+         "id": "091cb628a0e1",
+         "ativo": "XAUGBP",
+         "resultado": -701.01
+        },
+        {
+         "id": "d7ffe36049e7",
+         "ativo": "XAUGBP",
+         "resultado": -1040.51
+        },
+        {
+         "id": "8a25baf71b7b",
+         "ativo": "XAUGBP",
+         "resultado": -1028.06
+        }
+       ],
+       "2026-11-05": [
+        {
+         "id": "c2ee3157161d",
+         "ativo": "XAUGBP",
+         "resultado": 1003.1
+        },
+        {
+         "id": "08ebf041183d",
+         "ativo": "XAUGBP",
+         "resultado": -1031.49
+        },
+        {
+         "id": "20874bd3b3a6",
+         "ativo": "XAUGBP",
+         "resultado": 1951.58
+        }
+       ],
+       "2026-11-06": [
+        {
+         "id": "0dd6755fd25c",
+         "ativo": "XAUGBP",
+         "resultado": -1038.19
+        },
+        {
+         "id": "26aeab269ef4",
+         "ativo": "XAUGBP",
+         "resultado": -1006.14
+        }
+       ],
+       "2026-11-09": [
+        {
+         "id": "3c8c99b52b7f",
+         "ativo": "XAUUSD",
+         "resultado": 993.7
+        },
+        {
+         "id": "0fd62dd9d73e",
+         "ativo": "XAUUSD",
+         "resultado": 5.92
+        },
+        {
+         "id": "ad6f491865e1",
+         "ativo": "XAUUSD",
+         "resultado": -1030.2
+        },
+        {
+         "id": "9e3af9fcf643",
+         "ativo": "XAUUSD",
+         "resultado": -513.76
+        },
+        {
+         "id": "de1008f16378",
+         "ativo": "XAUUSD",
+         "resultado": -1080.06
+        }
+       ],
+       "2026-11-10": [
+        {
+         "id": "f5495be11fa2",
+         "ativo": "XAUGBP",
+         "resultado": 1054.51
+        },
+        {
+         "id": "39fd025b6a9b",
+         "ativo": "XAUUSD",
+         "resultado": 1004.3
+        }
+       ],
+       "2026-11-11": [
+        {
+         "id": "2a327d2de643",
+         "ativo": "XAUUSD",
+         "resultado": -887.4
+        },
+        {
+         "id": "6c0f33d67998",
+         "ativo": "XAUUSD",
+         "resultado": -4.06
+        },
+        {
+         "id": "c393297dedb7",
+         "ativo": "XAUUSD",
+         "resultado": 1021.28
+        },
+        {
+         "id": "998a92191e2e",
+         "ativo": "XAUGBP",
+         "resultado": -542.01
+        }
+       ],
+       "2026-11-12": [
+        {
+         "id": "3cc86a6a57c7",
+         "ativo": "XAUGBP",
+         "resultado": -1013.47
+        },
+        {
+         "id": "0b83f57672cd",
+         "ativo": "XAUGBP",
+         "resultado": -1006.55
+        }
+       ],
+       "2026-11-13": [
+        {
+         "id": "01ef5e8ededf",
+         "ativo": "XAUUSD",
+         "resultado": 1608.92
+        }
+       ],
+       "2026-11-16": [
+        {
+         "id": "57ee007fbef0",
+         "ativo": "XAUUSD",
+         "resultado": -1004.72
+        }
+       ],
+       "2026-11-18": [
+        {
+         "id": "4b8e7b9c47c8",
+         "ativo": "XAUUSD",
+         "resultado": 1332.36
+        },
+        {
+         "id": "02fc446f5e66",
+         "ativo": "XAUUSD",
+         "resultado": 20.37
+        },
+        {
+         "id": "79b806502442",
+         "ativo": "XAUUSD",
+         "resultado": 15.7
+        },
+        {
+         "id": "cc6618830a6e",
+         "ativo": "XAUUSD",
+         "resultado": -0.48
+        },
+        {
+         "id": "be82b50bf5ce",
+         "ativo": "XAUUSD",
+         "resultado": -16.09
+        },
+        {
+         "id": "5c67752707bb",
+         "ativo": "XAUUSD",
+         "resultado": 11.66
+        },
+        {
+         "id": "fbfccc3e9ca2",
+         "ativo": "XAUUSD",
+         "resultado": 8.06
+        },
+        {
+         "id": "58cf473ac32e",
+         "ativo": "XAUUSD",
+         "resultado": 2.48
+        }
+       ],
+       "2026-11-19": [
+        {
+         "id": "47781b98b173",
+         "ativo": "XAUUSD",
+         "resultado": -1001.22
+        },
+        {
+         "id": "767fa85ec633",
+         "ativo": "XAUUSD",
+         "resultado": 500.04
+        },
+        {
+         "id": "f97aaa97162a",
+         "ativo": "XAUUSD",
+         "resultado": -27.06
+        },
+        {
+         "id": "acdd937f3d90",
+         "ativo": "XAUUSD",
+         "resultado": 264.45
+        },
+        {
+         "id": "458cc25f49b3",
+         "ativo": "XAUUSD",
+         "resultado": 389.91
+        }
+       ],
+       "2026-11-20": [
+        {
+         "id": "c0cd40cd94c0",
+         "ativo": "XAUUSD",
+         "resultado": 937.71
+        }
+       ],
+       "2026-11-23": [
+        {
+         "id": "aa4115503f2a",
+         "ativo": "XAUUSD",
+         "resultado": 2093.5
+        },
+        {
+         "id": "3e2469539501",
+         "ativo": "XAUUSD",
+         "resultado": 49.38
+        }
+       ],
+       "2026-11-24": [
+        {
+         "id": "a585a1aef67b",
+         "ativo": "USDJPY",
+         "resultado": -1.28
+        },
+        {
+         "id": "f65d99a52927",
+         "ativo": "XAUUSD",
+         "resultado": 32.98
+        },
+        {
+         "id": "ef83597312f5",
+         "ativo": "XAUUSD",
+         "resultado": -1023.42
+        },
+        {
+         "id": "a839dd67e638",
+         "ativo": "XAUUSD",
+         "resultado": -249.73
+        },
+        {
+         "id": "0cb2ecc3a1c9",
+         "ativo": "XAUUSD",
+         "resultado": -1015.08
+        },
+        {
+         "id": "09eb5ce3dea1",
+         "ativo": "XAUUSD",
+         "resultado": -247.52
+        }
+       ],
+       "2026-11-25": [
+        {
+         "id": "a60b4c542c75",
+         "ativo": "XAUUSD",
+         "resultado": -256.8
+        },
+        {
+         "id": "dcde4dadbc7f",
+         "ativo": "XAUUSD",
+         "resultado": -1038.24
+        },
+        {
+         "id": "b5db2f04195b",
+         "ativo": "XAUGBP",
+         "resultado": 1.85
+        },
+        {
+         "id": "c1de840494df",
+         "ativo": "XAUUSD",
+         "resultado": 5527.8
+        }
+       ],
+       "2026-11-26": [
+        {
+         "id": "1bb1164a0aa9",
+         "ativo": "XAUUSD",
+         "resultado": 1000.11
+        }
+       ]
+      },
+      "2": {
+       "2026-11-26": [
+        {
+         "id": "6b59545125ce",
+         "ativo": "XAUUSD",
+         "resultado": 53.94
+        }
+       ],
+       "2026-11-27": [
+        {
+         "id": "c8e8bc81fe8f",
+         "ativo": "XAUUSD",
+         "resultado": -1022.84
+        },
+        {
+         "id": "5f0dc463dc53",
+         "ativo": "XAUUSD",
+         "resultado": -426.25
+        }
+       ],
+       "2026-11-30": [
+        {
+         "id": "23b080081278",
+         "ativo": "XAUUSD",
+         "resultado": -1024.52
+        }
+       ],
+       "2026-12-01": [
+        {
+         "id": "1ad588266fea",
+         "ativo": "XAUUSD",
+         "resultado": 43.52
+        }
+       ],
+       "2026-12-02": [
+        {
+         "id": "75930eedb141",
+         "ativo": "XAUUSD",
+         "resultado": -998.4
+        },
+        {
+         "id": "b8bb7f0a436f",
+         "ativo": "XAUUSD",
+         "resultado": -1007.1
+        }
+       ],
+       "2026-12-03": [
+        {
+         "id": "cec88df2435a",
+         "ativo": "XAUUSD",
+         "resultado": -512.4
+        },
+        {
+         "id": "f1437652bdf3",
+         "ativo": "XAUUSD",
+         "resultado": -503.75
+        }
+       ],
+       "2026-12-07": [
+        {
+         "id": "6af1f1b70953",
+         "ativo": "XAUUSD",
+         "resultado": -432.74
+        },
+        {
+         "id": "52003b43524e",
+         "ativo": "XAUUSD",
+         "resultado": -419.4
+        },
+        {
+         "id": "ebc53a115977",
+         "ativo": "XAUUSD",
+         "resultado": 912.56
+        }
+       ],
+       "2026-12-09": [
+        {
+         "id": "d2955e7b524f",
+         "ativo": "XAUUSD",
+         "resultado": 29.12
+        },
+        {
+         "id": "542450fc9185",
+         "ativo": "XAUUSD",
+         "resultado": -506.6
+        },
+        {
+         "id": "59f409f02326",
+         "ativo": "XAUUSD",
+         "resultado": 14.25
+        }
+       ],
+       "2026-12-10": [
+        {
+         "id": "721d060156f6",
+         "ativo": "NAS100",
+         "resultado": 425.21
+        },
+        {
+         "id": "b4b608a7c1dc",
+         "ativo": "NAS100",
+         "resultado": -966.74
+        }
+       ],
+       "2026-12-11": [
+        {
+         "id": "006187e05c46",
+         "ativo": "XAUUSD",
+         "resultado": 510.12
+        }
+       ]
+      }
+     },
+     "historico": [
+      {
+       "fase": 1,
+       "pnl": 6153.48,
+       "pnlPct": 6.1535,
+       "dias": {
+        "2026-11-02": [
+         {
+          "id": "5d69f88fce5f",
+          "ativo": "XAUGBP",
+          "resultado": 988.78
+         }
+        ],
+        "2026-11-03": [
+         {
+          "id": "5b76ba1680f7",
+          "ativo": "XAUGBP",
+          "resultado": -1017.0
+         },
+         {
+          "id": "bfe069c88eaa",
+          "ativo": "XAUGBP",
+          "resultado": 1579.99
+         },
+         {
+          "id": "a1833fe30765",
+          "ativo": "XAUGBP",
+          "resultado": 1574.59
+         }
+        ],
+        "2026-11-04": [
+         {
+          "id": "091cb628a0e1",
+          "ativo": "XAUGBP",
+          "resultado": -701.01
+         },
+         {
+          "id": "d7ffe36049e7",
+          "ativo": "XAUGBP",
+          "resultado": -1040.51
+         },
+         {
+          "id": "8a25baf71b7b",
+          "ativo": "XAUGBP",
+          "resultado": -1028.06
+         }
+        ],
+        "2026-11-05": [
+         {
+          "id": "c2ee3157161d",
+          "ativo": "XAUGBP",
+          "resultado": 1003.1
+         },
+         {
+          "id": "08ebf041183d",
+          "ativo": "XAUGBP",
+          "resultado": -1031.49
+         },
+         {
+          "id": "20874bd3b3a6",
+          "ativo": "XAUGBP",
+          "resultado": 1951.58
+         }
+        ],
+        "2026-11-06": [
+         {
+          "id": "0dd6755fd25c",
+          "ativo": "XAUGBP",
+          "resultado": -1038.19
+         },
+         {
+          "id": "26aeab269ef4",
+          "ativo": "XAUGBP",
+          "resultado": -1006.14
+         }
+        ],
+        "2026-11-09": [
+         {
+          "id": "3c8c99b52b7f",
+          "ativo": "XAUUSD",
+          "resultado": 993.7
+         },
+         {
+          "id": "0fd62dd9d73e",
+          "ativo": "XAUUSD",
+          "resultado": 5.92
+         },
+         {
+          "id": "ad6f491865e1",
+          "ativo": "XAUUSD",
+          "resultado": -1030.2
+         },
+         {
+          "id": "9e3af9fcf643",
+          "ativo": "XAUUSD",
+          "resultado": -513.76
+         },
+         {
+          "id": "de1008f16378",
+          "ativo": "XAUUSD",
+          "resultado": -1080.06
+         }
+        ],
+        "2026-11-10": [
+         {
+          "id": "f5495be11fa2",
+          "ativo": "XAUGBP",
+          "resultado": 1054.51
+         },
+         {
+          "id": "39fd025b6a9b",
+          "ativo": "XAUUSD",
+          "resultado": 1004.3
+         }
+        ],
+        "2026-11-11": [
+         {
+          "id": "2a327d2de643",
+          "ativo": "XAUUSD",
+          "resultado": -887.4
+         },
+         {
+          "id": "6c0f33d67998",
+          "ativo": "XAUUSD",
+          "resultado": -4.06
+         },
+         {
+          "id": "c393297dedb7",
+          "ativo": "XAUUSD",
+          "resultado": 1021.28
+         },
+         {
+          "id": "998a92191e2e",
+          "ativo": "XAUGBP",
+          "resultado": -542.01
+         }
+        ],
+        "2026-11-12": [
+         {
+          "id": "3cc86a6a57c7",
+          "ativo": "XAUGBP",
+          "resultado": -1013.47
+         },
+         {
+          "id": "0b83f57672cd",
+          "ativo": "XAUGBP",
+          "resultado": -1006.55
+         }
+        ],
+        "2026-11-13": [
+         {
+          "id": "01ef5e8ededf",
+          "ativo": "XAUUSD",
+          "resultado": 1608.92
+         }
+        ],
+        "2026-11-16": [
+         {
+          "id": "57ee007fbef0",
+          "ativo": "XAUUSD",
+          "resultado": -1004.72
+         }
+        ],
+        "2026-11-18": [
+         {
+          "id": "4b8e7b9c47c8",
+          "ativo": "XAUUSD",
+          "resultado": 1332.36
+         },
+         {
+          "id": "02fc446f5e66",
+          "ativo": "XAUUSD",
+          "resultado": 20.37
+         },
+         {
+          "id": "79b806502442",
+          "ativo": "XAUUSD",
+          "resultado": 15.7
+         },
+         {
+          "id": "cc6618830a6e",
+          "ativo": "XAUUSD",
+          "resultado": -0.48
+         },
+         {
+          "id": "be82b50bf5ce",
+          "ativo": "XAUUSD",
+          "resultado": -16.09
+         },
+         {
+          "id": "5c67752707bb",
+          "ativo": "XAUUSD",
+          "resultado": 11.66
+         },
+         {
+          "id": "fbfccc3e9ca2",
+          "ativo": "XAUUSD",
+          "resultado": 8.06
+         },
+         {
+          "id": "58cf473ac32e",
+          "ativo": "XAUUSD",
+          "resultado": 2.48
+         }
+        ],
+        "2026-11-19": [
+         {
+          "id": "47781b98b173",
+          "ativo": "XAUUSD",
+          "resultado": -1001.22
+         },
+         {
+          "id": "767fa85ec633",
+          "ativo": "XAUUSD",
+          "resultado": 500.04
+         },
+         {
+          "id": "f97aaa97162a",
+          "ativo": "XAUUSD",
+          "resultado": -27.06
+         },
+         {
+          "id": "acdd937f3d90",
+          "ativo": "XAUUSD",
+          "resultado": 264.45
+         },
+         {
+          "id": "458cc25f49b3",
+          "ativo": "XAUUSD",
+          "resultado": 389.91
+         }
+        ],
+        "2026-11-20": [
+         {
+          "id": "c0cd40cd94c0",
+          "ativo": "XAUUSD",
+          "resultado": 937.71
+         }
+        ],
+        "2026-11-23": [
+         {
+          "id": "aa4115503f2a",
+          "ativo": "XAUUSD",
+          "resultado": 2093.5
+         },
+         {
+          "id": "3e2469539501",
+          "ativo": "XAUUSD",
+          "resultado": 49.38
+         }
+        ],
+        "2026-11-24": [
+         {
+          "id": "a585a1aef67b",
+          "ativo": "USDJPY",
+          "resultado": -1.28
+         },
+         {
+          "id": "f65d99a52927",
+          "ativo": "XAUUSD",
+          "resultado": 32.98
+         },
+         {
+          "id": "ef83597312f5",
+          "ativo": "XAUUSD",
+          "resultado": -1023.42
+         },
+         {
+          "id": "a839dd67e638",
+          "ativo": "XAUUSD",
+          "resultado": -249.73
+         },
+         {
+          "id": "0cb2ecc3a1c9",
+          "ativo": "XAUUSD",
+          "resultado": -1015.08
+         },
+         {
+          "id": "09eb5ce3dea1",
+          "ativo": "XAUUSD",
+          "resultado": -247.52
+         }
+        ],
+        "2026-11-25": [
+         {
+          "id": "a60b4c542c75",
+          "ativo": "XAUUSD",
+          "resultado": -256.8
+         },
+         {
+          "id": "dcde4dadbc7f",
+          "ativo": "XAUUSD",
+          "resultado": -1038.24
+         },
+         {
+          "id": "b5db2f04195b",
+          "ativo": "XAUGBP",
+          "resultado": 1.85
+         },
+         {
+          "id": "c1de840494df",
+          "ativo": "XAUUSD",
+          "resultado": 5527.8
+         }
+        ],
+        "2026-11-26": [
+         {
+          "id": "1bb1164a0aa9",
+          "ativo": "XAUUSD",
+          "resultado": 1000.11
+         }
+        ]
+       },
+       "fechadaEm": "2026-11-26"
+      }
+     ],
+     "saques": []
+    }
+   ]
+  }
+ ],
+ "taxaEur": 0.92
+}
