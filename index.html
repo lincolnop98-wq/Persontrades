@@ -1555,7 +1555,8 @@ function PainelMesa({
     regras: mesa.regras,
     faseAtual: mesa.faseAtual,
     cor: ct.cyan,
-    usd: usd
+    usd: usd,
+    legendaPonto: i => i === 0 ? "Início" : fmtData(datasOrd[i - 1])
   })), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
@@ -3209,7 +3210,8 @@ function Estatisticas({
     regras: mesa.regras,
     faseAtual: mesa.faseAtual,
     cor: ct.cyan,
-    usd: usd
+    usd: usd,
+    legendaPonto: i => i === 0 ? "Início" : "Trade " + i
   }), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
@@ -3562,12 +3564,17 @@ function GraficoComObjetivos({
   faseAtual,
   cor,
   usd,
-  moeda
+  moeda,
+  legendaPonto
 }) {
+  const E = React.createElement;
   const uidRef = React.useRef("go" + Math.random().toString(36).slice(2, 8));
   const gid = uidRef.current;
+  const svgRef = React.useRef(null);
+  const [sel, setSel] = React.useState({});
+  const [idx, setIdx] = React.useState(null);
   if (!curva || curva.length < 2) {
-    return /*#__PURE__*/React.createElement("div", {
+    return E("div", {
       style: {
         height: 150,
         display: "grid",
@@ -3590,7 +3597,10 @@ function GraficoComObjetivos({
   const alvoPct = regras.targetPct && regras.targetPct[faseAtual - 1] || 0;
   const metaVal = alvoPct > 0 ? saldoInicial * (1 + alvoPct / 100) : null;
   const perdaDiaVal = regras.perdaDiaPct > 0 ? saldoInicial * (1 - regras.perdaDiaPct / 100) : null;
-  const quebraVal = regras.perdaTotalPct > 0 ? saldoInicial * (1 - regras.perdaTotalPct / 100) : null;
+  // quebra: com trailing conta a partir do pico (igual ao cartão "Margem até quebrar")
+  const picoCurva = Math.max(saldoInicial, ...curva);
+  const baseQuebra = regras.trailing ? picoCurva : saldoInicial;
+  const quebraVal = regras.perdaTotalPct > 0 ? baseQuebra - saldoInicial * (regras.perdaTotalPct / 100) : null;
 
   // escala vertical: engloba curva + todos os limites
   const candidatos = [...curva];
@@ -3612,8 +3622,9 @@ function GraficoComObjetivos({
   const saldoAtual = curva[curva.length - 1];
   const subiu = saldoAtual >= saldoInicial;
   const cLinha = subiu ? cor : "#FF7A90";
+  const fmtU = v => usd ? usd(v) : v.toFixed(2);
 
-  // rótulos de valor à esquerda (5 níveis, mais próximos)
+  // rótulos de valor à esquerda (5 níveis)
   const niveis = [max, min + span * 0.75, min + span * 0.5, min + span * 0.25, min].map(v => ({
     v,
     y: Y(v)
@@ -3623,80 +3634,220 @@ function GraficoComObjetivos({
     if (abs >= 1000) return `${(v / 1000).toFixed(abs >= 100000 ? 0 : 1)}K`;
     return v.toFixed(0);
   };
-  const linhaObj = (val, corL, rotulo, alinhaDir) => val == null ? null : /*#__PURE__*/React.createElement("g", {
-    key: rotulo
-  }, /*#__PURE__*/React.createElement("line", {
-    x1: padL,
-    y1: Y(val),
-    x2: w - padR,
-    y2: Y(val),
-    stroke: corL,
-    strokeWidth: "0.8",
-    strokeDasharray: "2 2.5",
-    opacity: "0.9"
-  }), /*#__PURE__*/React.createElement("text", {
-    x: alinhaDir ? w - padR : padL + 2,
-    y: Y(val) - 3,
-    fill: corL,
-    fontSize: "8",
-    fontFamily: "Inter, sans-serif",
-    fontWeight: "700",
-    textAnchor: alinhaDir ? "end" : "start",
-    opacity: "0.95"
-  }, rotulo));
-  return /*#__PURE__*/React.createElement("svg", {
+  const alterna = k => setSel(s => ({
+    ...s,
+    [k]: !s[k]
+  }));
+  const lerX = e => {
+    const el = svgRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const xv = (e.clientX - r.left) / r.width * w;
+    let i = Math.round((xv - padL) / (w - padL - padR) * (curva.length - 1));
+    i = Math.max(0, Math.min(curva.length - 1, i));
+    setIdx(i);
+  };
+  const parar = e => e.stopPropagation();
+
+  // devolve a parte de baixo (linha) e a de cima (zona de toque + etiqueta) de cada limite
+  const linhaObj = (k, val, corL, rotulo, alinhaDir, extra) => {
+    if (val == null) return {
+      base: null,
+      topo: null
+    };
+    const on = !!sel[k];
+    const y = Y(val);
+    const l1 = `${rotulo}  ${fmtU(val)}`;
+    const tw = Math.max(l1.length * 5.4, extra ? extra.length * 4.7 : 0) + 14;
+    const th = extra ? 26 : 16;
+    const px = w - padR - tw;
+    const py = Math.max(0, Math.min(h - padB - th + 6, y - th - 3));
+    const base = E("g", {
+      key: "b" + k
+    }, E("line", {
+      x1: padL,
+      y1: y,
+      x2: w - padR,
+      y2: y,
+      stroke: corL,
+      strokeWidth: on ? "1.6" : "0.8",
+      strokeDasharray: on ? "0" : "2 2.5",
+      opacity: on ? "1" : "0.9"
+    }), !on && E("text", {
+      x: alinhaDir ? w - padR : padL + 2,
+      y: y - 3,
+      fill: corL,
+      fontSize: "8",
+      fontFamily: "Inter, sans-serif",
+      fontWeight: "700",
+      textAnchor: alinhaDir ? "end" : "start",
+      opacity: "0.95"
+    }, rotulo));
+    const topo = E("g", {
+      key: "t" + k
+    }, E("line", {
+      x1: padL,
+      y1: y,
+      x2: w - padR,
+      y2: y,
+      stroke: "transparent",
+      strokeWidth: "20",
+      style: {
+        cursor: "pointer",
+        pointerEvents: "stroke"
+      },
+      onPointerDown: parar,
+      onClick: () => alterna(k)
+    }), on && E("g", {
+      style: {
+        cursor: "pointer"
+      },
+      onPointerDown: parar,
+      onClick: () => alterna(k)
+    }, E("rect", {
+      x: px,
+      y: py,
+      width: tw,
+      height: th,
+      rx: "5",
+      fill: "rgba(8,12,22,0.95)",
+      stroke: corL,
+      strokeWidth: "0.9"
+    }), E("text", {
+      x: px + 7,
+      y: py + 11,
+      fill: corL,
+      fontSize: "9.5",
+      fontFamily: "'JetBrains Mono', monospace",
+      fontWeight: "700"
+    }, l1), extra && E("text", {
+      x: px + 7,
+      y: py + 21,
+      fill: "#9AA4B8",
+      fontSize: "8",
+      fontFamily: "'JetBrains Mono', monospace"
+    }, extra)));
+    return {
+      base,
+      topo
+    };
+  };
+  const oMeta = linhaObj("meta", metaVal, "#4ADE80", "META", true, metaVal != null ? (saldoAtual >= metaVal ? "meta atingida" : "faltam " + fmtU(metaVal - saldoAtual)) : null);
+  const oPerda = linhaObj("perda", perdaDiaVal, "#FFB454", "PERDA DIA", true, null);
+  const oQuebra = linhaObj("quebra", quebraVal, "#E11D48", "QUEBRA", false, quebraVal != null ? "margem " + fmtU(saldoAtual - quebraVal) : null);
+
+  // cursor (toque / deslizar no gráfico)
+  let cursor = null;
+  if (idx != null && idx < curva.length) {
+    const v = curva[idx];
+    const leg = legendaPonto ? legendaPonto(idx) : idx === 0 ? "Início" : "Ponto " + idx;
+    const txt = `${leg} · ${fmtU(v)} (${pct((v - saldoInicial) / saldoInicial * 100)})`;
+    const tw = txt.length * 5.2 + 14;
+    const tx = Math.max(0, Math.min(w - tw, X(idx) - tw / 2));
+    cursor = E("g", {
+      key: "cur"
+    }, E("line", {
+      x1: X(idx),
+      y1: 16,
+      x2: X(idx),
+      y2: h - padB,
+      stroke: cLinha,
+      strokeWidth: "0.8",
+      strokeDasharray: "3 3",
+      opacity: "0.8"
+    }), E("circle", {
+      cx: X(idx),
+      cy: Y(v),
+      r: "4",
+      fill: "#0B1020",
+      stroke: cLinha,
+      strokeWidth: "2"
+    }), E("g", {
+      style: {
+        cursor: "pointer"
+      },
+      onPointerDown: parar,
+      onClick: () => setIdx(null)
+    }, E("rect", {
+      x: tx,
+      y: 0,
+      width: tw,
+      height: 16,
+      rx: "5",
+      fill: "rgba(8,12,22,0.95)",
+      stroke: cLinha,
+      strokeWidth: "0.9"
+    }), E("text", {
+      x: tx + 7,
+      y: 11.5,
+      fill: "#E8ECF6",
+      fontSize: "9",
+      fontFamily: "'JetBrains Mono', monospace",
+      fontWeight: "600"
+    }, txt)));
+  }
+  const svg = E("svg", {
+    ref: svgRef,
     width: "100%",
     height: h + 6,
     viewBox: `0 0 ${w} ${h + 6}`,
     style: {
-      overflow: "visible"
+      overflow: "visible",
+      touchAction: "pan-y",
+      userSelect: "none",
+      WebkitUserSelect: "none"
+    },
+    onPointerDown: lerX,
+    onPointerMove: e => {
+      if (e.buttons > 0) lerX(e);
     }
-  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("linearGradient", {
+  }, E("defs", null, E("linearGradient", {
     id: `${gid}-fill`,
     x1: "0",
     y1: "0",
     x2: "0",
     y2: "1"
-  }, /*#__PURE__*/React.createElement("stop", {
+  }, E("stop", {
     offset: "0",
     stopColor: cLinha,
     stopOpacity: "0.3"
-  }), /*#__PURE__*/React.createElement("stop", {
+  }), E("stop", {
     offset: "1",
     stopColor: cLinha,
     stopOpacity: "0"
-  })), /*#__PURE__*/React.createElement("filter", {
+  })), E("filter", {
     id: `${gid}-glow`,
     x: "-20%",
     y: "-40%",
     width: "140%",
     height: "180%"
-  }, /*#__PURE__*/React.createElement("feGaussianBlur", {
+  }, E("feGaussianBlur", {
     stdDeviation: "2.6",
     result: "b"
-  }), /*#__PURE__*/React.createElement("feMerge", null, /*#__PURE__*/React.createElement("feMergeNode", {
+  }), E("feMerge", null, E("feMergeNode", {
     in: "b"
-  }), /*#__PURE__*/React.createElement("feMergeNode", {
+  }), E("feMergeNode", {
     in: "SourceGraphic"
-  })))), niveis.map((n, i) => /*#__PURE__*/React.createElement("g", {
+  })))), niveis.map((n, i) => E("g", {
     key: i
-  }, /*#__PURE__*/React.createElement("line", {
+  }, E("line", {
     x1: padL,
     y1: n.y,
     x2: w - padR,
     y2: n.y,
     stroke: "rgba(255,255,255,0.04)",
     strokeWidth: "0.6"
-  }), /*#__PURE__*/React.createElement("text", {
+  }), E("text", {
     x: padL,
     y: n.y - 2,
     fill: "#5A6478",
     fontSize: "7.5",
     fontFamily: "'JetBrains Mono', monospace"
-  }, fmtK(n.v)))), linhaObj(metaVal, "#4ADE80", "META", true), linhaObj(perdaDiaVal, "#FFB454", "PERDA DIA", true), linhaObj(quebraVal, "#E11D48", "QUEBRA", false), /*#__PURE__*/React.createElement("path", {
+  }, fmtK(n.v)))), oMeta.base, oPerda.base, oQuebra.base, E("path", {
     d: area,
     fill: `url(#${gid}-fill)`
-  }), /*#__PURE__*/React.createElement("path", {
+  }), E("path", {
     d: d,
     fill: "none",
     stroke: cLinha,
@@ -3705,25 +3856,33 @@ function GraficoComObjetivos({
     strokeLinejoin: "round",
     opacity: "0.35",
     filter: `url(#${gid}-glow)`
-  }), /*#__PURE__*/React.createElement("path", {
+  }), E("path", {
     d: d,
     fill: "none",
     stroke: cLinha,
     strokeWidth: "2.2",
     strokeLinecap: "round",
     strokeLinejoin: "round"
-  }), /*#__PURE__*/React.createElement("circle", {
+  }), E("circle", {
     cx: pts[pts.length - 1][0],
     cy: pts[pts.length - 1][1],
     r: "8",
     fill: cLinha,
     opacity: "0.25"
-  }), /*#__PURE__*/React.createElement("circle", {
+  }), E("circle", {
     cx: pts[pts.length - 1][0],
     cy: pts[pts.length - 1][1],
     r: "3.5",
     fill: cLinha
-  }));
+  }), oMeta.topo, oPerda.topo, oQuebra.topo, cursor);
+  return E("div", null, svg, E("div", {
+    style: {
+      fontSize: 11,
+      color: C.dim,
+      marginTop: 8,
+      textAlign: "center"
+    }
+  }, "Toca numa linha (meta, perda dia, quebra) ou desliza no gráfico para ver os valores"));
 }
 
 /* ============================================================
